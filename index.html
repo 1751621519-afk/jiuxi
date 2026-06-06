@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="高考加油 · 满屏祝福">
+<meta property="og:description" content="愿你金榜题名，前程似锦！">
+<meta property="og:type" content="website">
+<meta property="og:image" content="">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="高考加油！满屏祝福送给你，愿你金榜题名！">
+<meta name="wechat:shared" content="true">
+<title>高考加油 · 满屏祝福</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: linear-gradient(145deg, #fff9e8 0%, #ffe6c9 40%, #fde2c8 100%);
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'KaiTi', '楷体', sans-serif;
+    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 满屏祝福墙 */
+  .bless-wall {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* 祝福小卡片 — 更小更密 */
+  .bless-card {
+    position: absolute;
+    background: rgba(255, 248, 225, 0.82);
+    backdrop-filter: blur(2px);
+    border-radius: 18px 12px 20px 10px;
+    box-shadow: 0 4px 10px rgba(180, 95, 43, 0.08), 0 1px 2px rgba(0,0,0,0.04);
+    padding: 5px 9px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    border: 1px solid rgba(255, 200, 120, 0.35);
+    z-index: 2;
+    letter-spacing: 0.5px;
+    animation: floatCard 7s ease-in-out infinite;
+    transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+  }
+
+  .bless-card:nth-child(odd)  { border-radius: 14px 22px 10px 18px; }
+  .bless-card:nth-child(3n)   { border-radius: 20px 14px 16px 22px; }
+  .bless-card:nth-child(5n)   { border-radius: 10px 20px 14px 20px; }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    30%      { transform: translateY(-5px) rotate(0.4deg); }
+    60%      { transform: translateY(-3px) rotate(-0.3deg); }
+    80%      { transform: translateY(-7px) rotate(0.2deg); }
+  }
+
+  /* 中央主按钮 */
+  .hero-center {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 280px;
+    max-width: 78vw;
+    background: rgba(255, 245, 228, 0.94);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-radius: 56px;
+    padding: 24px 18px;
+    text-align: center;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.16), 0 0 0 2px rgba(255, 190, 100, 0.7);
+    z-index: 100;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.25s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .hero-center:active {
+    transform: translate(-50%, -50%) scale(0.95);
+    box-shadow: 0 18px 36px rgba(0,0,0,0.12), 0 0 0 2px rgba(255, 160, 60, 0.8);
+  }
+
+  .main-msg {
+    font-size: 2.4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #e76f1f, #ff9a3c, #ffb347);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 5px;
+    margin-bottom: 8px;
+  }
+
+  .sub-msg {
+    font-size: 0.95rem;
+    color: #c25d1c;
+    font-weight: 600;
+    background: #fff0dd;
+    display: inline-block;
+    padding: 5px 16px;
+    border-radius: 40px;
+    margin-bottom: 6px;
+  }
+
+  .exam-status {
+    font-size: 0.8rem;
+    color: #a3490a;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .countdown-area {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    background: rgba(252, 226, 182, 0.65);
+    border-radius: 100px;
+    padding: 6px 14px;
+    color: #8b3a0a;
+    font-weight: bold;
+  }
+
+  .next-exam {
+    font-size: 0.7rem;
+    color: #c2783a;
+    margin-top: 5px;
+  }
+
+  /* 日程面板 */
+  .schedule-panel {
+    position: fixed;
+    bottom: 12px;
+    right: 8px;
+    background: rgba(30, 20, 15, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 8px 14px;
+    color: #fff3e0;
+    font-size: 0.65rem;
+    font-weight: 500;
+    max-width: 220px;
+    z-index: 99;
+    border: 1px solid rgba(255, 210, 120, 0.4);
+    font-family: 'SF Mono', 'Consolas', 'PingFang SC', monospace;
+    line-height: 1.45;
+    pointer-events: auto;
+  }
+
+  .schedule-panel summary {
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.75rem;
+    color: #ffd966;
+    margin-bottom: 3px;
+    pointer-events: auto;
+  }
+
+  .schedule-panel p {
+    margin: 2px 0;
+    font-size: 0.62rem;
+  }
+
+  /* Toast 弹窗 */
+  .toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: rgba(255, 245, 228, 0.97);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 24px;
+    padding: 22px 28px;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: #e76f1f;
+    z-index: 200;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.18);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: none;
+    text-align: center;
+    letter-spacing: 2px;
+    white-space: pre-line;
+  }
+
+  .toast.show {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* 粒子 */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 150;
+    font-size: 1.3rem;
+    animation: particleFly 1s ease-out forwards;
+  }
+
+  @keyframes particleFly {
+    0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.25); }
+  }
+
+  /* 响应式 — 手机端 */
+  @media (max-width: 480px) {
+    .main-msg { font-size: 1.8rem; letter-spacing: 3px; }
+    .hero-center { width: 240px; padding: 20px 14px; border-radius: 44px; }
+    .bless-card { font-size: 0.55rem; padding: 4px 7px; }
+    .toast { font-size: 1.1rem; padding: 18px 22px; }
+  }
+
+  @media (max-width: 360px) {
+    .main-msg { font-size: 1.5rem; letter-spacing: 2px; }
+    .hero-center { width: 200px; padding: 16px 12px; }
+    .bless-card { font-size: 0.45rem; padding: 3px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bless-wall" id="blessWall"></div>
+
+<div class="hero-center" id="heroCenter" onclick="onHeroClick()">
+  <div class="main-msg" id="mainMsg">高考加油</div>
+  <div class="sub-msg" id="subMsg">愿你金榜题名</div>
+  <div class="exam-status" id="examStatus"></div>
+  <div class="countdown-area" id="countdownArea"></div>
+  <div class="next-exam" id="nextExam"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="schedule-panel">
+  <details>
+    <summary>考试日程 ▼</summary>
+    <p><b>6月7日</b></p>
+    <p>09:00-11:30 语文</p>
+    <p>15:00-17:00 数学</p>
+    <p><b>6月8日</b></p>
+    <p>09:00-10:15 物理/历史</p>
+    <p>15:00-17:00 外语</p>
+    <p><b>6月9日</b></p>
+    <p>08:30-09:45 化学</p>
+    <p>11:00-12:15 地理</p>
+    <p>14:30-15:45 政治</p>
+    <p>17:00-18:15 生物</p>
+  </details>
+</div>
+
+<script>
+// ==================== 考试时间配置 ====================
+var EXAM_SCHEDULE = [
+  { start: new Date(2026, 5, 7, 9, 0),  end: new Date(2026, 5, 7, 11, 30), label: '语文' },
+  { start: new Date(2026, 5, 7, 15, 0), end: new Date(2026, 5, 7, 17, 0),  label: '数学' },
+  { start: new Date(2026, 5, 8, 9, 0),  end: new Date(2026, 5, 8, 10, 15), label: '物理/历史' },
+  { start: new Date(2026, 5, 8, 15, 0), end: new Date(2026, 5, 8, 17, 0),  label: '外语' },
+  { start: new Date(2026, 5, 9, 8, 30),  end: new Date(2026, 5, 9, 9, 45),  label: '化学' },
+  { start: new Date(2026, 5, 9, 11, 0),  end: new Date(2026, 5, 9, 12, 15), label: '地理' },
+  { start: new Date(2026, 5, 9, 14, 30), end: new Date(2026, 5, 9, 15, 45), label: '政治' },
+  { start: new Date(2026, 5, 9, 17, 0),  end: new Date(2026, 5, 9, 18, 15), label: '生物' }
+];
+
+var ALL_EXAMS_END = new Date(2026, 5, 9, 18, 15);
+var FIRST_EXAM_START = new Date(2026, 5, 7, 9, 0);
+
+// ==================== 祝福语库 ====================
+var BLESSINGS = [
+  '金榜题名','前程似锦','马到成功','旗开得胜',
+  '心想事成','一举夺魁','独占鳌头','蟾宫折桂',
+  '鱼跃龙门','鹏程万里','一鸣惊人','名列前茅',
+  '状元及第','春风得意','步步高升','逢考必过',
+  '文曲星照','才高八斗','学富五车','下笔有神',
+  '超常发挥','稳如泰山','胜券在握','所向披靡',
+  '势如破竹','乘风破浪','直挂云帆','天道酬勤',
+  '厚积薄发','功不唐捐','水到渠成','全力以赴',
+  '不留遗憾','青春无悔','未来可期','沉着冷静',
+  '仔细认真','相信自己','考的全会','蒙的全对',
+  '加油必胜','十年寒窗','今朝圆梦','以梦为马',
+  '不负韶华','乾坤未定','你我皆是黑马',
+  '星光不问赶路人','时光不负有心人',
+  '此去前程似锦','归来仍是少年',
+  '愿你合上笔盖的瞬间','有侠客收剑入鞘的骄傲',
+  '大鹏一日同风起','扶摇直上九万里',
+  '长风破浪会有时','直挂云帆济沧海',
+  '宝剑锋从磨砺出','梅花香自苦寒来',
+  '千淘万漉虽辛苦','吹尽狂沙始到金',
+  '莫愁前路无知己','天下谁人不识君',
+  '春风得意马蹄疾','一日看尽长安花',
+  '海到无边天作岸','山登绝顶我为峰',
+  '有志者事竟成','百二秦关终属楚',
+  '苦心人天不负','三千越甲可吞吴',
+  '仰望星空','脚踏实地',
+  '笔下生花','文思泉涌',
+  '满分加持','好运连连',
+  '锦绣前程','一片光明',
+];
+
+var AFTER_EXAM_BLESSINGS = [
+  '辛苦了，好好休息吧',
+  '你已经很棒了',
+  '无论结果如何，你都是最棒的',
+  '回家好好睡一觉吧',
+  '努力过就不后悔',
+  '这段路走完了，新的旅程即将开始',
+  '青春不散场，梦想正启航',
+  '愿你未来光芒万丈',
+  '去拥抱属于你的夏天吧',
+  '所有付出都会有回报',
+  '这一刻，你值得所有美好',
+  '恭喜完成人生的重要一程',
+  '好好享受暑假吧',
+  '世界很大，去看看',
+  '你是家人的骄傲',
+];
+
+// ==================== 生成满屏祝福小窗 ====================
+function generateBlessCards() {
+  var wall = document.getElementById('blessWall');
+  var vw = window.innerWidth;
+  var vh = window.innerHeight;
+
+  // 用网格法铺满全屏，加上随机偏移制造重叠零散效果
+  var cols = 12;
+  var rows = 18;
+  var cellW = vw / cols;
+  var cellH = vh / rows;
+
+  // 中央保留区域
+  var cx = vw / 2;
+  var cy = vh / 2;
+  var reserveR = 160;
+
+  var fragment = document.createDocumentFragment();
+
+  for (var row = 0; row < rows; row++) {
+    for (var col = 0; col < cols; col++) {
+      // 网格中心点 + 随机偏移（±50%单元格宽高）
+      var baseX = col * cellW + cellW * 0.3;
+      var baseY = row * cellH + cellH * 0.3;
+      var ox = (Math.random() - 0.5) * cellW * 1.2;
+      var oy = (Math.random() - 0.5) * cellH * 1.2;
+      var left = baseX + ox;
+      var top = baseY + oy;
+
+      // 跳过中央核心区域
+      var dist = Math.sqrt((left - cx) * (left - cx) + (top - cy) * (top - cy));
+      if (dist < reserveR) continue;
+
+      // 随机决定这个格子放不放卡片（90%概率放，制造疏密变化）
+      if (Math.random() > 0.9) continue;
+
+      var card = document.createElement('div');
+      card.className = 'bless-card';
+      card.textContent = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
+
+      card.style.left = Math.max(-20, Math.min(vw - 60, left)) + 'px';
+      card.style.top = Math.max(-10, Math.min(vh - 30, top)) + 'px';
+
+      // 随机旋转 -25° ~ 25°
+      var rot = (Math.random() - 0.5) * 50;
+      card.style.transform = 'rotate(' + rot.toFixed(1) + 'deg)';
+
+      // 随机字体大小
+      var fs = 0.45 + Math.random() * 0.55;
+      card.style.fontSize = fs + 'rem';
+
+      // 随机 z-index 制造层叠
+      card.style.zIndex = Math.floor(Math.random() * 40) + 2;
+
+      // 随机动画参数
+      card.style.animationDelay = (Math.random() * 6).toFixed(1) + 's';
+      card.style.animationDuration = (5 + Math.random() * 10).toFixed(1) + 's';
+
+      // 随机颜色
+      var hue = 15 + Math.random() * 30;
+      var sat = 45 + Math.random() * 40;
+      var light = 40 + Math.random() * 30;
+      card.style.color = 'hsl(' + hue + ', ' + sat + '%, ' + light + '%)';
+      card.style.background = 'rgba(255, 248, 225, ' + (0.7 + Math.random() * 0.25) + ')';
+
+      fragment.appendChild(card);
+    }
+  }
+
+  wall.appendChild(fragment);
+}
+
+// ==================== 时间判断 ====================
+function findCurrentExam() {
+  var now = new Date();
+  for (var i = 0; i < EXAM_SCHEDULE.length; i++) {
+    var exam = EXAM_SCHEDULE[i];
+    if (now >= exam.start && now <= exam.end) {
+      return { start: exam.start, end: exam.end, label: exam.label, status: 'during' };
+    }
+    if (now < exam.start) {
+      return { start: exam.start, end: exam.end, label: exam.label, status: 'before' };
+    }
+  }
+  return null;
+}
+
+function getTimeRemaining(target) {
+  var diff = target - new Date();
+  if (diff <= 0) return null;
+  var h = Math.floor(diff / 3600000);
+  var m = Math.floor((diff % 3600000) / 60000);
+  var s = Math.floor((diff % 60000) / 1000);
+  return { hours: h, minutes: m, seconds: s };
+}
+
+function formatCountdown(rem) {
+  if (rem.hours > 0) {
+    return rem.hours + '小时' + rem.minutes + '分' + rem.seconds + '秒';
+  }
+  return rem.minutes + '分' + rem.seconds + '秒';
+}
+
+function formatExamTime(exam) {
+  var d = exam.start;
+  var month = d.getMonth() + 1;
+  var day = d.getDate();
+  var h = ('0' + d.getHours()).slice(-2);
+  var m = ('0' + d.getMinutes()).slice(-2);
+  return month + '月' + day + '日 ' + h + ':' + m + ' ' + exam.label;
+}
+
+// ==================== 更新 UI ====================
+function updateUI() {
+  var now = new Date();
+  var mainMsg = document.getElementById('mainMsg');
+  var subMsg = document.getElementById('subMsg');
+  var examStatus = document.getElementById('examStatus');
+  var countdownArea = document.getElementById('countdownArea');
+  var nextExam = document.getElementById('nextExam');
+  var hero = document.getElementById('heroCenter');
+  var cur = findCurrentExam();
+
+  if (now < FIRST_EXAM_START) {
+    mainMsg.textContent = '高考加油';
+    mainMsg.style.background = 'linear-gradient(135deg, #e76f1f, #ff9a3c, #ffb347)';
+    mainMsg.style.webkitBackgroundClip = 'text';
+    mainMsg.style.backgroundClip = 'text';
+    mainMsg.style.color = 'transparent';
+    subMsg.textContent = '愿你金榜题名';
+    examStatus.textContent = '考试即将开始';
+    var rem = getTimeRemaining(FIRST_EXAM_START);
+    countdownArea.textContent = '距第一场：' + formatCountdown(rem);
+    nextExam.textContent = '6月7日 09:00 语文';
+    hero.style.background = 'rgba(255, 245, 228, 0.94)';
+  } else if (cur && cur.status === 'during') {
+    mainMsg.textContent = '考试中';
+    mainMsg.style.background = 'linear-gradient(135deg, #e76f1f, #ff9a3c, #ffb347)';
+    mainMsg.style.webkitBackgroundClip = 'text';
+    mainMsg.style.backgroundClip = 'text';
+    mainMsg.style.color = 'transparent';
+    subMsg.textContent = '沉着冷静，你能行！';
+    examStatus.textContent = '正在进行：' + cur.label;
+    var rem = getTimeRemaining(cur.end);
+    countdownArea.textContent = '距离结束：' + formatCountdown(rem);
+    nextExam.textContent = '';
+    hero.style.background = 'rgba(255, 235, 210, 0.94)';
+  } else if (cur && cur.status === 'before') {
+    mainMsg.textContent = '高考加油';
+    mainMsg.style.background = 'linear-gradient(135deg, #e76f1f, #ff9a3c, #ffb347)';
+    mainMsg.style.webkitBackgroundClip = 'text';
+    mainMsg.style.backgroundClip = 'text';
+    mainMsg.style.color = 'transparent';
+    subMsg.textContent = '下一场准备好了吗？';
+    examStatus.textContent = '下一场：' + cur.label;
+    var rem = getTimeRemaining(cur.start);
+    countdownArea.textContent = '距离开始：' + formatCountdown(rem);
+    nextExam.textContent = formatExamTime(cur);
+    hero.style.background = 'rgba(255, 245, 228, 0.94)';
+  } else if (now >= ALL_EXAMS_END) {
+    mainMsg.textContent = '毕业快乐';
+    mainMsg.style.background = 'linear-gradient(135deg, #e74c3c, #f39c12, #2ecc71)';
+    mainMsg.style.webkitBackgroundClip = 'text';
+    mainMsg.style.backgroundClip = 'text';
+    mainMsg.style.color = 'transparent';
+    subMsg.textContent = '你已完成人生的重要一程';
+    examStatus.textContent = '高考已结束';
+    countdownArea.textContent = '辛苦了，欢迎回家！';
+    nextExam.textContent = '愿你前程似锦，光芒万丈';
+    hero.style.background = 'rgba(255, 240, 215, 0.94)';
+  }
+}
+
+// ==================== 点击中央 ====================
+function onHeroClick() {
+  var now = new Date();
+  var toast = document.getElementById('toast');
+  var msg;
+
+  if (now < FIRST_EXAM_START) {
+    msg = '加油！\n从容应考，金榜题名！';
+  } else if (now >= ALL_EXAMS_END) {
+    var bless = AFTER_EXAM_BLESSINGS[Math.floor(Math.random() * AFTER_EXAM_BLESSINGS.length)];
+    msg = '🎉\n' + bless;
+  } else {
+    var cur = findCurrentExam();
+    if (cur && cur.status === 'during') {
+      msg = '✍️\n专心答题，你能行！';
+    } else {
+      msg = '💪\n放轻松，你是最棒的！';
+    }
+  }
+
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(function() { toast.classList.remove('show'); }, 1800);
+
+  spawnParticles();
+}
+
+function spawnParticles() {
+  var emojis = ['✨','🌟','💫','⭐','🔥','💪','🎯','🏆','❤️','🎉'];
+  var hero = document.getElementById('heroCenter');
+  var rect = hero.getBoundingClientRect();
+  var cx = rect.left + rect.width / 2;
+  var cy = rect.top + rect.height / 2;
+
+  for (var i = 0; i < 14; i++) {
+    var p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = cx + 'px';
+    p.style.top = cy + 'px';
+    var angle = Math.random() * Math.PI * 2;
+    var dist = 50 + Math.random() * 130;
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(p);
+    setTimeout(function() { p.remove(); }, 1100);
+  }
+}
+
+// ==================== 初始化 ====================
+function init() {
+  generateBlessCards();
+  updateUI();
+  setInterval(updateUI, 1000);
+}
+
+var resizeTimer;
+window.addEventListener('resize', function() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function() {
+    document.getElementById('blessWall').innerHTML = '';
+    generateBlessCards();
+  }, 400);
+});
+
+// 移动端横竖屏切换
+window.addEventListener('orientationchange', function() {
+  setTimeout(function() {
+    document.getElementById('blessWall').innerHTML = '';
+    generateBlessCards();
+  }, 500);
+});
+
+init();
+</script>
+</body>
+</html>
